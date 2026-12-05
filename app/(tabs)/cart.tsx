@@ -15,6 +15,7 @@ import { useCart } from '../../context/CartContext';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
+import { getEffectivePrice } from '../../utils/medicineHelpers';
 
 export default function CartScreen() {
   const [cartItems, setCartItems] = useState<any[]>([]);
@@ -76,10 +77,15 @@ export default function CartScreen() {
     );
   };
 
-  const subtotal = cartItems.reduce((sum: number, item: any) => {
+  const originalSubtotal = cartItems.reduce((sum: number, item: any) => {
     return sum + (parseFloat(item.medicine_detail?.price || 0) * item.quantity);
   }, 0);
-  
+
+  const subtotal = cartItems.reduce((sum: number, item: any) => {
+    return sum + (getEffectivePrice(item.medicine_detail) * item.quantity);
+  }, 0);
+
+  const savings = Math.max(0, originalSubtotal - subtotal);
   const deliveryFee = 15000;
   const total = subtotal + deliveryFee;
 
@@ -87,7 +93,16 @@ export default function CartScreen() {
     <View style={styles.cartCard}>
       <View style={styles.itemInfo}>
         <Text style={styles.itemName}>{item.medicine_detail?.name || 'Article inconnu'}</Text>
-        <Text style={styles.itemPrice}>UGX {parseFloat(item.medicine_detail?.price || 0).toLocaleString()} / unité</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {item.medicine_detail?.has_promotion && (
+            <Text style={{ fontSize: 12, color: '#94a3b8', textDecorationLine: 'line-through' }}>
+              KMF {parseFloat(item.medicine_detail?.price || 0).toLocaleString()}
+            </Text>
+          )}
+          <Text style={[styles.itemPrice, item.medicine_detail?.has_promotion && { color: '#dc2626' }]}>
+            KMF {getEffectivePrice(item.medicine_detail).toLocaleString()} / unité
+          </Text>
+        </View>
       </View>
       
       <View style={styles.controls}>
@@ -155,15 +170,21 @@ export default function CartScreen() {
           <View style={styles.footer}>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Sous-total</Text>
-              <Text style={styles.summaryValue}>UGX {subtotal.toLocaleString()}</Text>
+              <Text style={styles.summaryValue}>KMF {subtotal.toLocaleString()}</Text>
             </View>
+            {savings > 0 && (
+              <View style={styles.summaryRow}>
+                <Text style={[styles.summaryLabel, { color: '#16a34a' }]}>Économie promo</Text>
+                <Text style={[styles.summaryValue, { color: '#16a34a' }]}>- KMF {savings.toLocaleString()}</Text>
+              </View>
+            )}
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Frais de livraison</Text>
-              <Text style={styles.summaryValue}>UGX {deliveryFee.toLocaleString()}</Text>
+              <Text style={styles.summaryValue}>KMF {deliveryFee.toLocaleString()}</Text>
             </View>
             <View style={[styles.summaryRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>Montant total</Text>
-              <Text style={styles.totalValue}>UGX {total.toLocaleString()}</Text>
+              <Text style={styles.totalValue}>KMF {total.toLocaleString()}</Text>
             </View>
 
             <TouchableOpacity style={styles.checkoutBtn} onPress={() => router.push('/(tabs)/checkout')}>

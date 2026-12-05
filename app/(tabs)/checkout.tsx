@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import Footer from '../../components/Footer';
 import { CheckCircle, ShieldCheck } from 'lucide-react-native';
+import { getEffectivePrice } from '../../utils/medicineHelpers';
 
 export default function CheckoutScreen() {
   const [cartItems, setCartItems] = useState<any[]>([]);
@@ -45,7 +46,7 @@ export default function CheckoutScreen() {
   };
 
   const subtotal = cartItems.reduce((sum: number, item: any) => {
-    return sum + (parseFloat(item.medicine_detail?.price || 0) * item.quantity);
+    return sum + (getEffectivePrice(item.medicine_detail) * item.quantity);
   }, 0);
   const deliveryFee = 15000;
   const total = subtotal + deliveryFee;
@@ -111,7 +112,7 @@ export default function CheckoutScreen() {
             <CheckCircle color="#10B981" size={32} />
             <View style={styles.totalInfo}>
               <Text style={styles.totalLabel}>Montant total à payer</Text>
-              <Text style={styles.totalValue}>UGX {total.toLocaleString()}</Text>
+              <Text style={styles.totalValue}>KMF {total.toLocaleString()}</Text>
             </View>
           </View>
 

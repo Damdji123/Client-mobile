@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { Bell, ShoppingBag, Info, ChevronRight, Clock, CheckCheck, Trash2 } from 'lucide-react-native';
+import { Bell, ShoppingBag, Info, ChevronRight, Clock, CheckCheck, Trash2, Pill } from 'lucide-react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Footer from '../../components/Footer';
 
@@ -88,8 +88,9 @@ export default function NotificationsScreen() {
     try {
       await api.post('notifications/mark_as_read/', { type: item.notification_type });
       
-      // Navigate to orders if it's an order notification
-      if (item.notification_type === 'ORDER' || item.notification_type === 'OTHER') {
+      if (item.notification_type === 'STOCK_ALERT') {
+        router.push('/(tabs)/catalog' as any);
+      } else if (item.notification_type === 'ORDER' || item.notification_type === 'OTHER') {
         router.push({ pathname: '/(tabs)/orders', params: { id: item.related_id } } as any);
       }
     } catch (err) {
@@ -100,6 +101,7 @@ export default function NotificationsScreen() {
   const getIcon = (type: string) => {
     switch (type) {
       case 'ORDER': return <ShoppingBag size={22} color="#033487" />;
+      case 'STOCK_ALERT': return <Pill size={22} color="#10b981" />;
       default: return <Info size={22} color="#9333ea" />;
     }
   };
@@ -117,7 +119,9 @@ export default function NotificationsScreen() {
       
       <View style={styles.cardBody}>
         <View style={styles.cardHeader}>
-          <Text style={styles.typeText}>{item.notification_type === 'OTHER' ? 'Mise à jour commande' : item.notification_type === 'ORDER' ? 'Commande' : item.notification_type}</Text>
+          <Text style={styles.typeText}>
+            {item.notification_type === 'OTHER' ? 'Mise à jour commande' : item.notification_type === 'ORDER' ? 'Commande' : item.notification_type === 'STOCK_ALERT' ? 'Disponibilité en stock' : item.notification_type}
+          </Text>
           <View style={styles.timeBox}>
              <Clock size={12} color="#94a3b8" />
              <Text style={styles.timeText}>{new Date(item.created_at).toLocaleDateString()}</Text>

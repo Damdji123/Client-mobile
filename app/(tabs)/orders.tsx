@@ -150,7 +150,7 @@ export default function OrdersScreen() {
           </View>
           <View style={styles.detailItem}>
             <DollarSign size={14} color="#94a3b8" />
-            <Text style={styles.detailText}>Total : UGX {parseFloat(item.total_price || 0).toLocaleString()}</Text>
+            <Text style={styles.detailText}>Total : KMF {parseFloat(item.total_price || 0).toLocaleString()}</Text>
           </View>
         </View>
       </View>
@@ -159,7 +159,7 @@ export default function OrdersScreen() {
         style={styles.viewDetailBtn}
         onPress={() => Alert.alert(
           `Détails de la commande #${item.id}`,
-          `Médicament : ${item.medicine_name || 'N/A'}\nQuantité : ${item.quantity}\nTotal : UGX ${parseFloat(item.total_price || 0).toLocaleString()}\nStatut : ${getStatusLabel(item.status)}\nCommandé le : ${new Date(item.created_at).toLocaleString()}`
+          `Médicament : ${item.medicine_name || 'N/A'}\nQuantité : ${item.quantity}\nTotal : KMF ${parseFloat(item.total_price || 0).toLocaleString()}\nStatut : ${getStatusLabel(item.status)}\nCommandé le : ${new Date(item.created_at).toLocaleString()}`
         )}
       >
         <Text style={styles.viewDetailText}>Voir les détails</Text>
